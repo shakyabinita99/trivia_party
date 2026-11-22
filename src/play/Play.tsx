@@ -88,6 +88,9 @@ function Live({ session, onLeave }: { session: Session; onLeave: (msg?: string) 
   const chan = useRef<RealtimeChannel | null>(null);
   const stRef = useRef<PubState | null>(null);
   const misses = useRef(0);
+  // When we last heard from the host (it re-sends state every 3s).
+  const lastHeard = useRef(Date.now());
+  const [quiet, setQuiet] = useState(false);
   const subscribed = useRef(false);
   const netErr = useRef('');
   const leaveRef = useRef(onLeave);
@@ -101,6 +104,8 @@ function Live({ session, onLeave }: { session: Session; onLeave: (msg?: string) 
     ch.on('broadcast', { event: 'state' }, ({ payload }) => {
       const s = payload as PubState;
       stRef.current = s;
+      lastHeard.current = Date.now();
+      setQuiet(false);
       if (s.players[id]) misses.current = 0;
       setSt(s);
       applyTheme(s.theme);
@@ -119,7 +124,13 @@ function Live({ session, onLeave }: { session: Session; onLeave: (msg?: string) 
     // Retry join until the host lists us; give up if the PIN is wrong or we were removed.
     const t = setInterval(() => {
       const s = stRef.current;
-      if (s?.players[id]) return;
+      if (s?.players[id]) {
+        // Host gone quiet: it ended the game (and we missed the message) or its screen closed.
+        const silent = Date.now() - lastHeard.current;
+        if (silent > 90_000) leaveRef.current('The game has ended (lost contact with the host).');
+        else setQuiet(silent > 15_000);
+        return;
+      }
       misses.current++;
       if (misses.current >= 8) {
         leaveRef.current(
@@ -172,6 +183,7 @@ function Live({ session, onLeave }: { session: Session; onLeave: (msg?: string) 
 
   return (
     <Shell name={me.name} score={me.score} onLeave={() => confirm('Leave the game?') && onLeave()}>
+      {quiet && <p className="quiet">Waiting for the host…</p>}
       {boardView && (
         <div className="pboard">
           {st.phase === 'end' ? (

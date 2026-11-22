@@ -255,7 +255,11 @@ function Room({ game, setGame, onExit }: { game: Game; setGame: SetGame; onExit:
   const endGame = async () => {
     if (!confirm('End this game for everyone?')) return;
     // Tell phones first so they leave the game instead of waiting for a host that's gone.
-    await chan.current?.send({ type: 'broadcast', event: 'ended', payload: {} }).catch(() => {});
+    // Sent a few times in case one gets lost.
+    for (let k = 0; k < 3; k++) {
+      await chan.current?.send({ type: 'broadcast', event: 'ended', payload: {} }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 250));
+    }
     onExit();
   };
   const setBoard = (showBoard: boolean) => setGame((g) => g && { ...g, showBoard });
