@@ -10,6 +10,7 @@ import { store, useNow } from '../lib/util';
 import Choices from '../Choices';
 import AnswerBars from '../AnswerBars';
 import Preview from './Preview';
+import GameTabs from '../GameTabs';
 import Framed from '../Framed';
 import Leaderboard from './Leaderboard';
 import {
@@ -117,10 +118,7 @@ function Setup({ onCreate }: { onCreate: (qs: Question[], theme: ThemeId) => voi
   return (
     <main className="page setup">
       <h1 className="brand">Trivia Party</h1>
-      <a className="card mode-link" href="/feud">
-        <b>Top Answers</b>
-        <span className="muted small">Team survey game: teams name the most popular answers. Runs on the big screen →</span>
-      </a>
+      <GameTabs active="trivia" />
 
       <div className="card">
         <h2>Theme</h2>

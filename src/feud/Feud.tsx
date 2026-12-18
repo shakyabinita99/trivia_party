@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase';
 import { applyTheme, THEMES, type ThemeId } from '../lib/themes';
 import { store } from '../lib/util';
 import { CHRISTMAS } from './christmas';
+import GameTabs from '../GameTabs';
 import {
   boardSize,
   current,
@@ -59,8 +60,8 @@ function SetupScreen({ onStart }: { onStart: (g: Game) => void }) {
 
   return (
     <main className="page setup">
-      <h1 className="brand">Top Answers</h1>
-      <p className="muted tagline">Teams take turns naming the most popular survey answers</p>
+      <h1 className="brand">Trivia Party</h1>
+      <GameTabs active="feud" />
 
       <div className="card">
         <h2>Teams</h2>
@@ -162,9 +163,6 @@ function SetupScreen({ onStart }: { onStart: (g: Game) => void }) {
           </p>
         )}
       </div>
-      <a className="muted small host-link" href="/host">
-        ← Back to trivia
-      </a>
     </main>
   );
 }
