@@ -322,3 +322,60 @@ textarea { font-family: ui-monospace, Menlo, monospace; font-size: 14px; resize:
 .host-reveal .abar-track { height: 18px; }
 
 .quiet { width: 100%; margin: 0; padding: 8px 12px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+
+/* Top Answers (team survey game) */
+.mode-link { flex-direction: row; align-items: center; gap: 12px; flex-wrap: wrap; color: inherit; text-decoration: none; padding: 14px 20px; }
+.mode-link:hover { border-color: var(--accent); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.team-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+.team-names input { padding: 10px 12px; }
+.feud { max-width: 1400px; }
+.feud-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.feud-team { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; padding: 10px 16px; font-size: clamp(16px, 1.8vw, 22px); font-weight: 700; transition: border-color 0.2s, transform 0.2s; }
+.feud-team b { font-size: 1.4em; color: var(--accent); }
+.feud-team.on { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.feud-status { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: clamp(16px, 1.8vw, 22px); }
+.feud-guess { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; }
+.strikes i { color: var(--bad); font-style: normal; font-weight: 900; font-size: 1.3em; margin-left: 2px; }
+.feud .qtext { padding: 4px 0; }
+.feud-board { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.feud-col { display: flex; flex-direction: column; gap: 12px; }
+.tile { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; min-height: clamp(56px, 8vh, 84px); padding: 8px 16px; border-radius: 14px; background: var(--c0); color: #fff; text-align: left; font-size: clamp(18px, 2.2vw, 30px); box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.2); position: relative; }
+.tile:disabled { opacity: 1; cursor: default; }
+.tile-n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: rgba(0, 0, 0, 0.25); font-weight: 900; }
+.tile.open { background: var(--card); color: var(--text); border: 2px solid var(--accent); animation: flip 0.4s ease-out; }
+.tile.open .tile-n { background: var(--accent); color: var(--ink); }
+.tile.missed { opacity: 0.6; border-style: dashed; }
+.tile-a { font-weight: 800; overflow-wrap: anywhere; }
+.tile-p { font-size: 1.2em; color: var(--accent); }
+.tile-by { position: absolute; right: 16px; bottom: 2px; font-size: 12px; color: var(--muted); font-weight: 600; }
+button.wrong { background: var(--bad); color: #fff; }
+.big-x { position: fixed; inset: 0; display: grid; place-items: center; font-size: min(60vw, 60vh); font-weight: 900; color: var(--bad); text-shadow: 0 10px 40px rgba(0, 0, 0, 0.5); pointer-events: none; animation: xpop 0.9s ease-out both; z-index: 20; }
+.feud-final { list-style: none; margin: 0 auto; padding: 0; width: min(100%, 720px); display: flex; flex-direction: column; gap: 12px; }
+.feud-final li { display: flex; justify-content: space-between; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 24px; font-size: clamp(22px, 3vw, 36px); font-weight: 800; animation: pop 0.3s ease-out both; }
+.feud-final li.win { border: 2px solid var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent); }
+.feud-final b { color: var(--accent); }
+@keyframes flip { from { transform: rotateX(90deg); } }
+@keyframes xpop { 0% { transform: scale(0.4); opacity: 0; } 25% { transform: scale(1); opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+@media (max-width: 760px) { .feud-board { grid-template-columns: 1fr; } }
+
+/* Top Answers: host remote (phone) */
+.remote-qr { width: min(100%, 440px); margin: auto; }
+.remote { gap: 12px; }
+.remote-status { display: flex; flex-direction: column; gap: 2px; text-align: center; font-size: 18px; }
+.remote .ptext { text-align: center; font-size: 20px; font-weight: 800; }
+.remote-answers { display: flex; flex-direction: column; gap: 8px; }
+.ranswer { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; text-align: left; background: var(--c0); color: #fff; padding: 10px 12px; font-size: 18px; }
+.ranswer .tile-n { width: 34px; height: 34px; }
+.ranswer .muted { color: rgba(255, 255, 255, 0.8); }
+.ranswer.done { background: var(--card); color: var(--muted); text-decoration: line-through; }
+.ranswer.done .muted { color: var(--muted); text-decoration: none; }
+.ranswer:disabled { opacity: 1; }
+.ranswer:disabled:not(.done) { opacity: 0.55; }
+.ranswer-a { font-weight: 800; }
+.remote-actions { display: flex; flex-direction: column; gap: 8px; }
+.remote-actions button { font-size: 20px; padding: 16px; }
+.remote-scores { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.remote-scores span { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.remote-scores span.on { border-color: var(--accent); }
+.feud-final.remote li { font-size: 22px; padding: 12px 16px; }

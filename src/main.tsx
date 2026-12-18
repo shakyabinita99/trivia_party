@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { supabase } from './lib/supabase';
 import Host from './host/Host';
 import Play from './play/Play';
+import Feud from './feud/Feud';
+import Remote from './feud/Remote';
 import { applyTheme } from './lib/themes';
 import { store } from './lib/util';
 import './styles.css';
@@ -10,6 +12,8 @@ import './styles.css';
 applyTheme(store.get('trivia-theme'));
 
 function App() {
+  // The team survey game runs on the big screen only; it doesn't need the server.
+  if (location.pathname.startsWith('/feud') && !location.pathname.startsWith('/feud/remote')) return <Feud />;
   if (!supabase) {
     return (
       <main className="page join-page">
@@ -22,6 +26,7 @@ function App() {
       </main>
     );
   }
+  if (location.pathname.startsWith('/feud/remote')) return <Remote />;
   return location.pathname.startsWith('/host') ? <Host /> : <Play />;
 }
 
