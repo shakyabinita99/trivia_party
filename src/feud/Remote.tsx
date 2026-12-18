@@ -3,6 +3,7 @@ import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from '../lib/supabase';
 import { applyTheme } from '../lib/themes';
 import { store } from '../lib/util';
+import AnswerBox from './AnswerBox';
 import { current, points, remoteRoom, totalRounds, type Feud, type Move } from './rules';
 
 /** The host's phone: sees every answer privately and runs the big-screen board. */
@@ -133,6 +134,14 @@ function Controls({ code, onLeave }: { code: string; onLeave: () => void }) {
       </div>
 
       <p className="ptext">{q.text}</p>
+
+      <AnswerBox
+        board={board}
+        found={game.found}
+        disabled={game.phase !== 'play'}
+        onHit={(rank) => send({ type: 'hit', rank })}
+        onMiss={() => send({ type: 'miss' })}
+      />
 
       <div className="remote-answers">
         {board.map((a, rank) => {

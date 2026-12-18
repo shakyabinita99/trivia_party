@@ -163,3 +163,86 @@ export function parseFeud(src: string): { qs: FeudQuestion[]; err: string | null
   }
   return { qs, err: qs.length ? null : 'Add at least one question.' };
 }
+
+const IRREGULAR: Record<string, string> = {
+  elves: 'elf',
+  shelves: 'shelf',
+  wolves: 'wolf',
+  leaves: 'leaf',
+  knives: 'knife',
+  mice: 'mouse',
+  geese: 'goose',
+  children: 'child',
+  kids: 'kid',
+  men: 'man',
+  women: 'woman',
+  teeth: 'tooth',
+  feet: 'foot',
+  potatoes: 'potato',
+  tomatoes: 'tomato',
+};
+
+/** Lowercase, no punctuation or leading article, singular-ish: "The Ornaments!" → "ornament". */
+function norm(s: string): string {
+  return s
+    .toLowerCase()
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\b(a|an|the|some|his|her|their)\b/g, ' ')
+    .split(/\s+/)
+    .filter((w) => w.length > 1)
+    .map((w) => IRREGULAR[w] ?? w)
+    // Same rules on both sides, so plurals and spellings line up: cookies/cookie → cooky, rudolph/rudolf.
+    .map((w) => (w.length > 3 ? w.replace(/([^s])s$/, '$1').replace(/ie$/, 'y') : w).replace(/ph/g, 'f'))
+    .join(' ');
+}
+
+/** Edit distance where swapping two neighbouring letters counts as one typo ("tinsle" → "tinsel"). */
+function distance(a: string, b: string): number {
+  const d: number[][] = Array.from({ length: a.length + 1 }, (_, i) =>
+    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)),
+  );
+  for (let i = 1; i <= a.length; i++)
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + cost);
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  return d[a.length][b.length];
+}
+
+const close = (typed: string, answer: string) => {
+  if (!typed || !answer) return false;
+  if (typed === answer) return true;
+  // "christmas lights" ↔ "lights": one contains the other as whole words.
+  if (typed.length >= 3 && answer.length >= 3 && (` ${typed} `.includes(` ${answer} `) || ` ${answer} `.includes(` ${typed} `)))
+    return true;
+  if (typo(typed, answer)) return true;
+  // Every word of one is (nearly) a word of the other: "potato" ↔ "mashed potatoes".
+  const a = typed.split(' ');
+  const b = answer.split(' ');
+  const within = (xs: string[], ys: string[]) =>
+    xs.join('').length >= 3 && xs.every((x) => ys.some((y) => x === y || typo(x, y)));
+  return within(a, b) || within(b, a);
+};
+
+/** Small typos: 1 letter off for short words, 2 for longer ones. */
+function typo(x: string, y: string) {
+  const n = Math.min(x.length, y.length);
+  return distance(x, y) <= (n >= 8 ? 2 : n >= 4 ? 1 : 0);
+}
+
+/**
+ * Match what the host typed against the board. Returns the answer's rank, whether it was already
+ * found, or null when it isn't on the board.
+ */
+export function matchAnswer(board: string[], found: (number | null)[], typed: string) {
+  const t = norm(typed);
+  if (!t) return null;
+  const ranks = board.map((a, rank) => ({ rank, a: norm(a) })).filter((x) => close(t, x.a));
+  if (!ranks.length) return null;
+  // Prefer an exact match, then an answer still hidden.
+  const best = ranks.find((x) => x.a === t) ?? ranks.find((x) => found[x.rank] === null) ?? ranks[0];
+  return { rank: best.rank, already: found[best.rank] !== null };
+}

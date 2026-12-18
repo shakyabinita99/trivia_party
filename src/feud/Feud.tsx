@@ -6,6 +6,7 @@ import { applyTheme, THEMES, type ThemeId } from '../lib/themes';
 import { store } from '../lib/util';
 import { CHRISTMAS } from './christmas';
 import GameTabs from '../GameTabs';
+import AnswerBox from './AnswerBox';
 import {
   boardSize,
   current,
@@ -350,6 +351,15 @@ function Board({
 
         <h1 className="qtext">{q.text}</h1>
 
+        <AnswerBox
+          board={board}
+          found={game.found}
+          disabled={game.phase !== 'play'}
+          onHit={(rank) => move({ type: 'hit', rank })}
+          onMiss={wrong}
+          autoFocus
+        />
+
         <div className="feud-board">
           {cols.map((col, c) => (
             <div key={c} className="feud-col">
@@ -409,7 +419,7 @@ function Board({
           )}
         </div>
         <p className="muted small center">
-          Click an answer when a player says it (or press 1–9, 0) · X = wrong · Enter = next · Backspace = undo
+          Type what the player said, or click the answer (keys 1–9, 0) · X = wrong · Enter = next · Backspace = undo
         </p>
       </section>
 

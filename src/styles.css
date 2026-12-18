@@ -386,3 +386,10 @@ button.wrong { background: var(--bad); color: #fff; }
 .game-tabs a:hover:not(.on) { background: var(--card); }
 .game-tabs a.on { background: var(--accent); color: var(--ink); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18); }
 .game-tabs a.on span { color: var(--ink); opacity: 0.75; }
+
+/* Top Answers: host types the answer */
+.answer-box { display: flex; flex-wrap: wrap; gap: 10px; width: min(100%, 760px); margin: 0 auto; }
+.answer-box input { flex: 1 1 240px; width: auto; font-size: clamp(18px, 2vw, 24px); font-weight: 700; padding: 12px 16px; }
+.answer-box button { font-size: 18px; }
+.answer-note { flex-basis: 100%; margin: 0; text-align: center; }
+.remote .answer-box input { font-size: 18px; }
